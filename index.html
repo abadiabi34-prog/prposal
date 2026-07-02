@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Girlfriend? 💖</title>
+    <!-- Tailwind CSS for easy, clean layout utilities -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Canvas Confetti Library for the big explosion -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap');
+        
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #ffe5ec;
+            overflow: hidden;
+        }
+
+        /* Floating background hearts animation */
+        .heart-bg {
+            position: absolute;
+            color: rgba(255, 182, 193, 0.6);
+            animation: floatUp 6s linear infinite;
+            bottom: -50px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.5);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-110vh) rotate(360deg) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        /* Smooth bounce animation for title */
+        .bounce-heart {
+            animation: heartbeat 1.5s infinite ease-in-out;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        #noBtn {
+            position: absolute;
+            transition: all 0.2s ease;
+            touch-action: none; /* Prevents default scrolling on mobile while dragging/tapping */
+        }
+    </style>
+</head>
+<body class="w-screen h-screen flex items-center justify-center relative select-none">
+
+    <!-- Background Floating Hearts Container -->
+    <div id="heartContainer" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+
+    <!-- MAIN CARD -->
+    <div class="bg-white/70 backdrop-blur-md p-8 md:p-12 rounded-3xl shadow-xl text-center max-w-md w-11/12 border-4 border-[#ffb3c6] z-10 relative">
+        
+        <!-- FIRST SCREEN: The Proposal -->
+        <div id="proposalScreen" class="flex flex-col items-center justify-center gap-8">
+            <!-- Cute Placeholder Image / Animated GIF -->
+            <img src="https://media.tenor.com/w8N9FwXw7m0AAAAi/mochi-cat.gif" alt="Cute Cat" class="w-40 h-40 object-contain">
+            
+            <h1 class="text-3xl md:text-4xl font-bold text-[#ff4d6d] drop-shadow-sm bounce-heart">
+                Will you be my girlfriend? 💖
+            </h1>
+            
+            <!-- Buttons Container -->
+            <div class="flex items-center justify-center gap-6 w-full h-16 relative">
+                <button id="yesBtn" class="bg-[#ff4d6d] hover:bg-[#ff758f] text-white font-bold py-3 px-8 rounded-full text-xl shadow-lg transition transform hover:scale-110 active:scale-95 cursor-pointer">
+                    Yes 💕
+                </button>
+                <button id="noBtn" class="bg-[#ffb3c6] hover:bg-[#ffa6c9] text-[#ff4d6d] font-bold py-3 px-8 rounded-full text-xl shadow-md cursor-pointer">
+                    No 😹
+                </button>
+            </div>
+        </div>
+
+        <!-- SECOND SCREEN: The Success -->
+        <div id="successScreen" class="hidden flex flex-col items-center justify-center gap-6">
+            <h1 class="text-3xl md:text-4xl font-bold text-[#ff4d6d] leading-relaxed">
+                🎉 Congratulations!<br>You are my girlfriend now! 💖
+            </h1>
+            
+            <!-- Blowing Kiss Camera Cat Meme -->
+            <div class="w-56 h-56 rounded-2xl overflow-hidden shadow-inner bg-pink-100 p-2 flex items-center justify-center">
+                <img src="https://media.tenor.com/56b9c9MhM3gAAAAi/chipi-chipi-chapa-chapa.gif" alt="Cat Kiss Meme" class="w-full h-full object-contain rounded-xl">
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Elements
+        const proposalScreen = document.getElementById('proposalScreen');
+        const successScreen = document.getElementById('successScreen');
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const heartContainer = document.getElementById('heartContainer');
+
+        // 1. Background Floating Hearts Generator
+        const heartSymbols = ['💖', '💝', '💕', '🌸', '🎈', '✨'];
+        function createFloatingHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-bg');
+            heart.innerText = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 3 + 3) + 's'; // 3s to 6s
+            heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            
+            heartContainer.appendChild(heart);
+            
+            // Remove from DOM after animation completes
+            setTimeout(() => {
+                heart.remove();
+            }, 6000);
+        }
+        // Run background generation continuously
+        setInterval(createFloatingHeart, 300);
+
+        // 2. Playful "No" Button Evading Logic
+        function moveNoButton() {
+            // Get bounding box of the card/viewport limits to keep it somewhat on screen
+            const padding = 20;
+            const maxX = window.innerWidth - noBtn.offsetWidth - padding;
+            const maxY = window.innerHeight - noBtn.offsetHeight - padding;
+            
+            // Generate random coordinates anywhere on screen
+            const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
+            
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+
+        // Evade on both hover (desktop) and touch (mobile)
+        noBtn.addEventListener('mouseenter', moveNoButton);
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // Prevents triggers or zoom on fast taps
+            moveNoButton();
+        });
+
+        // 3. "Yes" Button Action
+        yesBtn.addEventListener('click', () => {
+            // Transition Screens
+            proposalScreen.classList.add('hidden');
+            successScreen.classList.remove('hidden');
+
+            // Trigger continuous massive confetti explosions
+            const duration = 5 * 1000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                // Left side explosion
+                confetti({
+                    particleCount: 4,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0, y: 0.8 },
+                    colors: ['#ff4d6d', '#ff758f', '#ffb3c6', '#ffffff']
+                });
+                // Right side explosion
+                confetti({
+                    particleCount: 4,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1, y: 0.8 },
+                    colors: ['#ff4d6d', '#ff758f', '#ffb3c6', '#ffffff']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+
+            // Extra burst from the center for the initial pop
+            confetti({
+                particleCount: 150,
+                spread: 80,
+                origin: { y: 0.6 },
+                colors: ['#ff4d6d', '#ff85a1', '#ffb3c6', '#fff0f3']
+            });
+        });
+    </script>
+</body>
+</html>
